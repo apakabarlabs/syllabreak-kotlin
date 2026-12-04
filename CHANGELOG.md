@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- `Tokenizer()` takes no language rule: the rule it took was never used. Code
+  that built `Tokenizer(rule)` drops the argument.
+
 ## 0.20.2
 
 ### Fixed

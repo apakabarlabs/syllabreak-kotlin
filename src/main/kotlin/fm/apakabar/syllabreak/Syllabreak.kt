@@ -177,23 +177,28 @@ class Syllabreak
             text: String,
             lang: String? = null,
         ): String {
-            if (text.isEmpty()) return text
+            val rule = if (text.isEmpty()) null else ruleFor(text, lang)
+            return rule?.let { syllabifyWith(it, text) } ?: text
+        }
 
-            val rule =
-                if (lang != null) {
-                    getRuleByLang(lang) ?: return text
-                } else {
-                    autoDetectRule(Normalizer.normalize(text, Normalizer.Form.NFC)) ?: return text
-                }
+        private fun ruleFor(
+            text: String,
+            lang: String?,
+        ): LanguageRule? =
+            if (lang != null) {
+                getRuleByLang(lang)
+            } else {
+                autoDetectRule(Normalizer.normalize(text, Normalizer.Form.NFC))
+            }
 
+        private fun syllabifyWith(
+            rule: LanguageRule,
+            text: String,
+        ): String {
             val nfdText = Normalizer.normalize(text, Normalizer.Form.NFD)
-
             val syllabifier = WordSyllabifier(rule)
-            val tokenizer = Tokenizer(rule)
-            val tokens = tokenizer.tokenize(nfdText)
-
             val output =
-                tokens.joinToString("") { token ->
+                Tokenizer().tokenize(nfdText).joinToString("") { token ->
                     when (token.type) {
                         TokenType.WORD -> syllabifier.syllabifyWord(token.text, softHyphen)
                         else -> token.text

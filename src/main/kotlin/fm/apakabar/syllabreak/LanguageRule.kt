@@ -32,7 +32,35 @@ data class LanguageRule(
         val words: Set<String>,
         val precededBy: Set<Char>,
         val precededByClass: String?,
-    )
+    ) {
+        internal fun targetStartIn(
+            lowerWord: String,
+            consonants: Set<Char>,
+            vowels: Set<Char>,
+        ): Int? {
+            val applies =
+                (words.isEmpty() || lowerWord in words) &&
+                    lowerWord.endsWith(suffix) &&
+                    predecessorMatches(lowerWord.substring(0, lowerWord.length - suffix.length), consonants, vowels)
+            return if (applies) lowerWord.length - suffix.length + vowelOffset else null
+        }
+
+        private fun predecessorMatches(
+            stem: String,
+            consonants: Set<Char>,
+            vowels: Set<Char>,
+        ): Boolean {
+            val predecessor = stem.lastOrNull { !isNonspacingMark(it) }
+            val letterMatches = precededBy.isEmpty() || (predecessor != null && predecessor in precededBy)
+            val classMatches =
+                when (precededByClass) {
+                    null -> true
+                    "consonant" -> predecessor != null && predecessor in consonants
+                    else -> predecessor != null && predecessor in vowels
+                }
+            return letterMatches && classMatches
+        }
+    }
 
     data class GeminateSpan(val start: Int, val length: Int, val compactOriginal: String)
 
@@ -40,22 +68,9 @@ data class LanguageRule(
         vowels + consonants + modifiersAttachLeft + modifiersSeparators
 
     fun calculateMatchScore(text: String): Double {
-        if (text.isEmpty()) return 0.0
-
         val cleanText = text.lowercase().filter { it.isLetter() }
         if (cleanText.isEmpty()) return 0.0
-
-        var matches = 0
-        var total = 0
-
-        for (char in cleanText) {
-            if (char in allChars) {
-                matches++
-            }
-            total++
-        }
-
-        return if (total > 0) matches.toDouble() / total else 0.0
+        return cleanText.count { it in allChars }.toDouble() / cleanText.length
     }
 
     fun expandGeminateDigraphs(word: String): Pair<String, List<GeminateSpan>> {

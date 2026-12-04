@@ -57,7 +57,7 @@ class TokenizerTests {
     )
 
     @TestFactory
-    fun tokenizerTests(): Collection<DynamicTest> {
+    fun tokenizerCases(): Collection<DynamicTest> {
         val input =
             requireNotNull(this::class.java.getResourceAsStream("/tokenizer_tests.yaml")) {
                 "Cannot load tokenizer_tests.yaml"

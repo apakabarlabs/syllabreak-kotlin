@@ -1,6 +1,6 @@
 package fm.apakabar.syllabreak
 
-class Tokenizer(private val rule: LanguageRule) {
+class Tokenizer {
     fun tokenize(text: String): List<Token> {
         val tokens = mutableListOf<Token>()
         val wordPattern = Regex("[\\p{L}\\p{M}]+")
@@ -45,18 +45,18 @@ class SyllableTokenizer(
 ) {
     private val word = recomposeCategoryFlips(rawWord, rule)
     private val wordLower = word.lowercase()
+    private val letterGroups = LetterGroupMatcher(word.length, wordLower)
     private val tokens = mutableListOf<SyllableToken>()
     private var pos = 0
 
     fun tokenize(): List<SyllableToken> {
         while (pos < word.length) {
-            when {
-                tryMatchLeftModifier() -> continue
-                tryMatchSeparator() -> continue
-                tryMatchConsonantDigraph() -> continue
-                tryMatchVowelDigraph() -> continue
-                else -> addSingleCharacterToken()
-            }
+            val matched =
+                tryMatchLeftModifier() ||
+                    tryMatchSeparator() ||
+                    tryMatchConsonantDigraph() ||
+                    tryMatchVowelDigraph()
+            if (!matched) addSingleCharacterToken()
         }
         return tokens
     }
@@ -111,81 +111,19 @@ class SyllableTokenizer(
         source: Set<String>,
         tokenClass: TokenClass,
     ): Boolean {
-        val positions = scanBases()
-        val bases = if (positions.isNotEmpty()) basesAtPositions(positions) else emptyList()
-        for (length in listOf(3, 2, 1)) {
-            if (bases.size >= length) {
-                val candidate = bases.take(length).joinToString("")
-                if (candidate in source) {
-                    val end = positions[length - 1]
-                    if (!diaeresisVetoesAt(end)) {
-                        addDigraphToken(end, tokenClass)
-                        pos = end
-                        return true
-                    }
-                }
-            }
-            val end = pos + length
-            if (end > word.length) continue
-            val substr = wordLower.substring(pos, end)
-            if (substr in source && !diaeresisVetoesAt(end)) {
-                addDigraphToken(end, tokenClass)
-                pos = end
-                return true
-            }
+        val end = letterGroups.matchEnd(pos, source)
+        if (end != null) {
+            tokens.add(
+                SyllableToken(
+                    surface = word.substring(pos, end),
+                    tokenClass = tokenClass,
+                    startIdx = pos,
+                    endIdx = end,
+                ),
+            )
+            pos = end
         }
-        return false
-    }
-
-    private fun addDigraphToken(
-        end: Int,
-        tokenClass: TokenClass,
-    ) {
-        tokens.add(
-            SyllableToken(
-                surface = word.substring(pos, end),
-                tokenClass = tokenClass,
-                startIdx = pos,
-                endIdx = end,
-            ),
-        )
-    }
-
-    private fun scanBases(): List<Int> {
-        val positions = ArrayList<Int>(3)
-        var p = pos
-        while (p < word.length && positions.size < 3) {
-            if (isNonspacingMark(wordLower[p])) {
-                p++
-                continue
-            }
-            positions.add(p + 1)
-            p++
-        }
-        return positions
-    }
-
-    private fun basesAtPositions(positions: List<Int>): List<Char> {
-        val chars = ArrayList<Char>(positions.size)
-        for ((idx, end) in positions.withIndex()) {
-            val start = if (idx == 0) pos else positions[idx - 1]
-            for (q in (end - 1) downTo start) {
-                if (!isNonspacingMark(wordLower[q])) {
-                    chars.add(wordLower[q])
-                    break
-                }
-            }
-        }
-        return chars
-    }
-
-    private fun diaeresisVetoesAt(endPos: Int): Boolean {
-        for (p in endPos until word.length) {
-            val ch = wordLower[p]
-            if (!isNonspacingMark(ch)) return false
-            if (ch == COMBINING_DIAERESIS) return true
-        }
-        return false
+        return end != null
     }
 
     private fun addSingleCharacterToken() {
@@ -203,10 +141,6 @@ class SyllableTokenizer(
     }
 
     companion object {
-        private const val COMBINING_DIAERESIS = '̈'
-
-        private fun isNonspacingMark(ch: Char): Boolean = Character.getType(ch) == Character.NON_SPACING_MARK.toInt()
-
         private fun classifyLetter(
             char: Char,
             rule: LanguageRule,

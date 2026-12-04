@@ -1,0 +1,7 @@
+style:
+  ForbiddenAnnotation:
+    active: true
+    annotations:
+      - 'Suppress'
+  UnusedImport:
+    active: true

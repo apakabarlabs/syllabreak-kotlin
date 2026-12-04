@@ -19,8 +19,6 @@ class MetaRule(initialRules: List<LanguageRule>) {
     }
 
     fun findMatches(text: String): List<LanguageRule> {
-        if (text.isEmpty()) return emptyList()
-
         val cleanText = text.lowercase().filter { it.isLetter() }
         if (cleanText.isEmpty()) return emptyList()
 

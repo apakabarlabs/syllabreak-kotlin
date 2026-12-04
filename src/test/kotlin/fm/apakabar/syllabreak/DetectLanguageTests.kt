@@ -13,7 +13,7 @@ class DetectLanguageTests {
     data class TestSection(val lang: String? = null, val cases: List<String>)
 
     @TestFactory
-    fun detectLanguageTests(): Collection<DynamicTest> {
+    fun detectLanguageCases(): Collection<DynamicTest> {
         val input =
             requireNotNull(
                 this::class.java.getResourceAsStream("/detect_language_tests.yaml"),
@@ -36,7 +36,9 @@ class DetectLanguageTests {
                     DynamicTest.dynamicTest(testName) {
                         val result = syllabreak.detectLanguage(text)
                         if (section.lang != null) {
-                            assert(section.lang in result) { "Failed for '$text': got $result, expected to contain ${section.lang}" }
+                            assert(section.lang in result) {
+                                "Failed for '$text': got $result, expected to contain ${section.lang}"
+                            }
                         } else {
                             assert(result.isEmpty()) { "Failed for '$text': got $result, expected empty list" }
                         }

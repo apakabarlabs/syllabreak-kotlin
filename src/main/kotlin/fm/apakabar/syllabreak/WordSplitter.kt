@@ -57,7 +57,7 @@ class WordSplitter {
     companion object {
         private val defaultRegex =
             Regex(
-                "[\\p{L}\\p{M}\\p{Nd}]+(?:['’\\-][\\p{L}\\p{M}\\p{Nd}]+)*",
+                """[\p{L}\p{M}\p{Nd}]+(?:['’\-][\p{L}\p{M}\p{Nd}]+)*""",
                 RegexOption.UNIX_LINES,
             )
 

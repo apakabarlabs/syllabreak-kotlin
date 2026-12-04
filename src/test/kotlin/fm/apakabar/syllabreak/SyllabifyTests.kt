@@ -24,7 +24,7 @@ class SyllabifyTests {
     )
 
     @TestFactory
-    fun syllabifyTests(): Collection<DynamicTest> {
+    fun syllabifyCases(): Collection<DynamicTest> {
         val input =
             requireNotNull(
                 this::class.java.getResourceAsStream("/syllabify_tests.yaml"),
