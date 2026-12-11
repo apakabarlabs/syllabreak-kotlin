@@ -31,7 +31,7 @@ class SyllabifyTests {
             ) { "Cannot load syllabify_tests.yaml" }
 
         val text = input.use { it.readBytes().decodeToString() }
-        val data = Yaml.default.decodeFromString(TestData.serializer(), text)
+        val data = Yaml.decodeFromString(TestData.serializer(), text)
         val tests = mutableListOf<DynamicTest>()
         val visibleHyphenSyllabifier = Syllabreak("-")
 

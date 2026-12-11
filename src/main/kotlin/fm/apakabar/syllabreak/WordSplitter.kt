@@ -32,7 +32,7 @@ class WordSplitter {
                 this::class.java.getResourceAsStream("/fm/apakabar/syllabreak/word_split_rules.yaml"),
             ) { "Cannot load word_split_rules.yaml" }
         val text = input.use { it.readBytes().decodeToString() }
-        val data = Yaml.default.decodeFromString(RulesData.serializer(), text)
+        val data = Yaml.decodeFromString(RulesData.serializer(), text)
         modes = data.rules.associate { it.lang to it.mode }
     }
 

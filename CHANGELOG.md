@@ -1,11 +1,16 @@
 # Changelog
 
-## Unreleased
+## 0.21.0
 
 ### Changed
 
 - `Tokenizer()` takes no language rule: the rule it took was never used. Code
   that built `Tokenizer(rule)` drops the argument.
+- Needs kotaml 0.114.0 or later. 0.20.2 was built against kotaml 0.113.0 and
+  refers to `YamlReadCompatibility`, which 0.114.0 removed, so in an app that
+  resolves kotaml 0.114.0, as one on apakabarlib-kotlin 18.0.0 does, an R8 build
+  fails on the missing class and a debug build fails on the first
+  `Syllabreak()`.
 
 ## 0.20.2
 

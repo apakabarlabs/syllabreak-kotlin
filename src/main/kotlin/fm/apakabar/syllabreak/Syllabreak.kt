@@ -2,7 +2,6 @@ package fm.apakabar.syllabreak
 
 import com.charleskorn.kaml.AnchorsAndAliases
 import com.charleskorn.kaml.Yaml
-import com.charleskorn.kaml.YamlConfiguration
 import java.text.Normalizer
 
 internal fun augmentSet(values: List<String>?): Set<String> {
@@ -89,7 +88,7 @@ class Syllabreak
         private val metaRule: MetaRule = loadRules()
 
         private fun loadRules(): MetaRule {
-            val yaml = Yaml(configuration = YamlConfiguration(anchorsAndAliases = AnchorsAndAliases.Permitted()))
+            val yaml = Yaml { anchorsAndAliases = AnchorsAndAliases.Permitted {} }
             val input =
                 requireNotNull(
                     this::class.java.getResourceAsStream("/fm/apakabar/syllabreak/rules.yaml"),

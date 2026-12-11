@@ -90,7 +90,7 @@ class LanguageRuleTests {
             requireNotNull(this::class.java.getResourceAsStream("/language_rule_tests.yaml")) {
                 "Cannot load language_rule_tests.yaml"
             }
-        val data = Yaml.default.decodeFromString(TestData.serializer(), input.reader().readText())
+        val data = Yaml.decodeFromString(TestData.serializer(), input.reader().readText())
 
         return data.tests.map { case ->
             DynamicTest.dynamicTest(case.name) {
@@ -105,7 +105,7 @@ class LanguageRuleTests {
             requireNotNull(this::class.java.getResourceAsStream("/language_rule_tests.yaml")) {
                 "Cannot load language_rule_tests.yaml"
             }
-        val data = Yaml.default.decodeFromString(TestData.serializer(), input.reader().readText())
+        val data = Yaml.decodeFromString(TestData.serializer(), input.reader().readText())
 
         return data.mappingTests.map { case ->
             DynamicTest.dynamicTest(case.name) {
@@ -123,7 +123,7 @@ class LanguageRuleTests {
             requireNotNull(this::class.java.getResourceAsStream("/language_rule_tests.yaml")) {
                 "Cannot load language_rule_tests.yaml"
             }
-        val data = Yaml.default.decodeFromString(TestData.serializer(), input.reader().readText())
+        val data = Yaml.decodeFromString(TestData.serializer(), input.reader().readText())
 
         return data.geminateTests.map { case ->
             DynamicTest.dynamicTest(case.name) {
@@ -145,7 +145,7 @@ class LanguageRuleTests {
             requireNotNull(this::class.java.getResourceAsStream("/language_rule_tests.yaml")) {
                 "Cannot load language_rule_tests.yaml"
             }
-        val data = Yaml.default.decodeFromString(TestData.serializer(), input.reader().readText())
+        val data = Yaml.decodeFromString(TestData.serializer(), input.reader().readText())
 
         return data.vowelNucleusRuleTests.map { case ->
             DynamicTest.dynamicTest(case.name) {

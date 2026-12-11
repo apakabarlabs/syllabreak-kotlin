@@ -62,7 +62,7 @@ class TokenizerTests {
             requireNotNull(this::class.java.getResourceAsStream("/tokenizer_tests.yaml")) {
                 "Cannot load tokenizer_tests.yaml"
             }
-        val data = Yaml.default.decodeFromString(TestData.serializer(), input.reader().readText())
+        val data = Yaml.decodeFromString(TestData.serializer(), input.reader().readText())
 
         return data.tests.map { case ->
             DynamicTest.dynamicTest(case.name) {

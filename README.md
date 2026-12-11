@@ -83,7 +83,7 @@ repositories {
 }
 
 dependencies {
-    implementation("fm.apakabar:syllabreak-kotlin:0.20.1")
+    implementation("fm.apakabar:syllabreak-kotlin:0.21.0")
 }
 ```
 
