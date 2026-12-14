@@ -2,6 +2,7 @@ package fm.apakabar.syllabreak
 
 import com.charleskorn.kaml.Yaml
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.serializer
 import org.junit.jupiter.api.DynamicTest
 import org.junit.jupiter.api.TestFactory
 import kotlin.test.assertEquals
@@ -31,7 +32,7 @@ class SyllabifyTests {
             ) { "Cannot load syllabify_tests.yaml" }
 
         val text = input.use { it.readBytes().decodeToString() }
-        val data = Yaml.decodeFromString(TestData.serializer(), text)
+        val data = Yaml.decodeFromString(serializer<TestData>(), text)
         val tests = mutableListOf<DynamicTest>()
         val visibleHyphenSyllabifier = Syllabreak("-")
 

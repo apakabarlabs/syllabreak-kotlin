@@ -3,6 +3,7 @@ package fm.apakabar.syllabreak
 import com.charleskorn.kaml.Yaml
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.serializer
 import org.junit.jupiter.api.DynamicTest
 import org.junit.jupiter.api.TestFactory
 import kotlin.test.assertEquals
@@ -90,7 +91,7 @@ class LanguageRuleTests {
             requireNotNull(this::class.java.getResourceAsStream("/language_rule_tests.yaml")) {
                 "Cannot load language_rule_tests.yaml"
             }
-        val data = Yaml.decodeFromString(TestData.serializer(), input.reader().readText())
+        val data = Yaml.decodeFromString(serializer<TestData>(), input.reader().readText())
 
         return data.tests.map { case ->
             DynamicTest.dynamicTest(case.name) {
@@ -105,7 +106,7 @@ class LanguageRuleTests {
             requireNotNull(this::class.java.getResourceAsStream("/language_rule_tests.yaml")) {
                 "Cannot load language_rule_tests.yaml"
             }
-        val data = Yaml.decodeFromString(TestData.serializer(), input.reader().readText())
+        val data = Yaml.decodeFromString(serializer<TestData>(), input.reader().readText())
 
         return data.mappingTests.map { case ->
             DynamicTest.dynamicTest(case.name) {
@@ -123,7 +124,7 @@ class LanguageRuleTests {
             requireNotNull(this::class.java.getResourceAsStream("/language_rule_tests.yaml")) {
                 "Cannot load language_rule_tests.yaml"
             }
-        val data = Yaml.decodeFromString(TestData.serializer(), input.reader().readText())
+        val data = Yaml.decodeFromString(serializer<TestData>(), input.reader().readText())
 
         return data.geminateTests.map { case ->
             DynamicTest.dynamicTest(case.name) {
@@ -145,7 +146,7 @@ class LanguageRuleTests {
             requireNotNull(this::class.java.getResourceAsStream("/language_rule_tests.yaml")) {
                 "Cannot load language_rule_tests.yaml"
             }
-        val data = Yaml.decodeFromString(TestData.serializer(), input.reader().readText())
+        val data = Yaml.decodeFromString(serializer<TestData>(), input.reader().readText())
 
         return data.vowelNucleusRuleTests.map { case ->
             DynamicTest.dynamicTest(case.name) {

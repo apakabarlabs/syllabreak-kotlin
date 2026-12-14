@@ -3,6 +3,7 @@ package fm.apakabar.syllabreak
 import com.charleskorn.kaml.Yaml
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.serializer
 import org.junit.jupiter.api.DynamicTest
 import org.junit.jupiter.api.TestFactory
 import java.text.Normalizer
@@ -62,7 +63,7 @@ class TokenizerTests {
             requireNotNull(this::class.java.getResourceAsStream("/tokenizer_tests.yaml")) {
                 "Cannot load tokenizer_tests.yaml"
             }
-        val data = Yaml.decodeFromString(TestData.serializer(), input.reader().readText())
+        val data = Yaml.decodeFromString(serializer<TestData>(), input.reader().readText())
 
         return data.tests.map { case ->
             DynamicTest.dynamicTest(case.name) {

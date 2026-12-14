@@ -2,6 +2,7 @@ package fm.apakabar.syllabreak
 
 import com.charleskorn.kaml.AnchorsAndAliases
 import com.charleskorn.kaml.Yaml
+import kotlinx.serialization.serializer
 import java.text.Normalizer
 
 internal fun augmentSet(values: List<String>?): Set<String> {
@@ -95,7 +96,7 @@ class Syllabreak
                 ) { "Cannot load rules.yaml" }
 
             val text = input.use { it.readBytes().decodeToString() }
-            val data = yaml.decodeFromString(RulesYaml.serializer(), text)
+            val data = yaml.decodeFromString(serializer<RulesYaml>(), text)
             val rules =
                 data.rules.map { ruleYaml ->
                     LanguageRule(
@@ -106,13 +107,13 @@ class Syllabreak
                         trailingOnsets = augmentSet(ruleYaml.trailingOnsets),
                         dontSplitDigraphs = augmentSet(ruleYaml.dontSplitDigraphs),
                         digraphVowels = augmentSet(ruleYaml.digraphVowels),
-                        vowelGlides = (ruleYaml.vowelGlides ?: "").toSet(),
-                        syllabicConsonants = (ruleYaml.syllabicConsonants ?: "").toSet(),
-                        modifiersAttachLeft = (ruleYaml.modifiersAttachLeft ?: "").toSet(),
-                        modifiersSeparators = (ruleYaml.modifiersSeparators ?: "").toSet(),
+                        vowelGlides = ruleYaml.vowelGlides.orEmpty().toSet(),
+                        syllabicConsonants = ruleYaml.syllabicConsonants.orEmpty().toSet(),
+                        modifiersAttachLeft = ruleYaml.modifiersAttachLeft.orEmpty().toSet(),
+                        modifiersSeparators = ruleYaml.modifiersSeparators.orEmpty().toSet(),
                         clustersOnlyAfterLong = augmentSet(ruleYaml.clustersOnlyAfterLong),
                         splitHiatus = ruleYaml.splitHiatus ?: false,
-                        finalSemivowels = (ruleYaml.finalSemivowels ?: "").toSet(),
+                        finalSemivowels = ruleYaml.finalSemivowels.orEmpty().toSet(),
                         finalSequencesKeep = augmentSet(ruleYaml.finalSequencesKeep),
                         suffixesBreakVre = augmentSet(ruleYaml.suffixesBreakVre),
                         suffixesKeepVre = augmentSet(ruleYaml.suffixesKeepVre),
