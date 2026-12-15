@@ -2,7 +2,7 @@ style:
   ForbiddenAnnotation:
     active: true
     annotations:
-      - reason: 'every suppression is agreed with the owner, see wiki block 28143'
+      - reason: 'every suppression is agreed with the maintainer first'
         value: 'kotlin.Suppress'
       - reason: 'it is a java annotation. Use `Suppress` instead.'
         value: 'java.lang.SuppressWarnings'
