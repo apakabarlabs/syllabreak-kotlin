@@ -95,7 +95,7 @@ mavenPublishing {
 }
 
 ktlint {
-    version.set("1.2.1")
+    version.set("2.0.0")
     android.set(false)
     outputToConsole.set(true)
     outputColorName.set("RED")

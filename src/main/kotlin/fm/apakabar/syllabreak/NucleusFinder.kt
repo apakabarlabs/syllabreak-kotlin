@@ -19,7 +19,8 @@ internal class NucleusFinder(
         val lowerWord = word.lowercase()
         val classified =
             rule.vowelNucleusRules.firstNotNullOfOrNull { nucleusRule ->
-                nucleusRule.targetStartIn(lowerWord, rule.consonants, rule.vowels)
+                nucleusRule
+                    .targetStartIn(lowerWord, rule.consonants, rule.vowels)
                     ?.let { target -> vowelTokenAt(target, nucleusRule.vowelLength) }
                     ?.let { index -> index to nucleusRule.outcome }
             }

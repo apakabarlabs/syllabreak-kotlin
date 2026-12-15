@@ -20,10 +20,15 @@ import kotlinx.serialization.serializer
  */
 class WordSplitter {
     @Serializable
-    private data class RulesEntry(val lang: String, val mode: String)
+    private data class RulesEntry(
+        val lang: String,
+        val mode: String,
+    )
 
     @Serializable
-    private data class RulesData(val rules: List<RulesEntry>)
+    private data class RulesData(
+        val rules: List<RulesEntry>,
+    )
 
     private val modes: Map<String, String>
 

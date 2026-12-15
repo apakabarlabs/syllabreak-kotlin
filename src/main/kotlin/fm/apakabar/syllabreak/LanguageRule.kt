@@ -62,7 +62,11 @@ data class LanguageRule(
         }
     }
 
-    data class GeminateSpan(val start: Int, val length: Int, val compactOriginal: String)
+    data class GeminateSpan(
+        val start: Int,
+        val length: Int,
+        val compactOriginal: String,
+    )
 
     val allChars: Set<Char> =
         vowels + consonants + modifiersAttachLeft + modifiersSeparators

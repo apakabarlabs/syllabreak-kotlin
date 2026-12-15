@@ -11,7 +11,9 @@ import kotlin.test.assertEquals
 
 class TokenizerTests {
     @Serializable
-    data class TestData(val tests: List<TestCase>)
+    data class TestData(
+        val tests: List<TestCase>,
+    )
 
     @Serializable
     data class TestCase(

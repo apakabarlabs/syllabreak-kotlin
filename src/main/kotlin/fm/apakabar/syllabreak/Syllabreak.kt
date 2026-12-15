@@ -29,8 +29,8 @@ internal fun augmentMapping(mapping: Map<String, String>?): Map<String, String> 
 internal fun validateVowelNucleusRules(
     entries: List<VowelNucleusRuleYaml>?,
     vowels: Set<Char>,
-): List<LanguageRule.VowelNucleusRule> {
-    return entries.orEmpty().map { entry ->
+): List<LanguageRule.VowelNucleusRule> =
+    entries.orEmpty().map { entry ->
         val suffix = Normalizer.normalize(entry.suffix, Normalizer.Form.NFD)
         require(
             entry.vowelLength > 0 &&
@@ -42,11 +42,13 @@ internal fun validateVowelNucleusRules(
         }
         require(entry.outcome in setOf("preserve", "silent")) { "invalid nucleus rule outcome: ${entry.outcome}" }
         val predecessors =
-            entry.precededBy.orEmpty().map { predecessor ->
-                val normalized = Normalizer.normalize(predecessor, Normalizer.Form.NFD)
-                require(normalized.length == 1) { "nucleus rule predecessor must be one character: $suffix" }
-                normalized.single()
-            }.toSet()
+            entry.precededBy
+                .orEmpty()
+                .map { predecessor ->
+                    val normalized = Normalizer.normalize(predecessor, Normalizer.Form.NFD)
+                    require(normalized.length == 1) { "nucleus rule predecessor must be one character: $suffix" }
+                    normalized.single()
+                }.toSet()
         require(entry.precededByClass in setOf(null, "consonant", "vowel")) {
             "invalid nucleus rule predecessor class: ${entry.precededByClass}"
         }
@@ -55,12 +57,15 @@ internal fun validateVowelNucleusRules(
             vowelOffset = entry.vowelOffset,
             vowelLength = entry.vowelLength,
             outcome = entry.outcome,
-            words = entry.words.orEmpty().map { Normalizer.normalize(it, Normalizer.Form.NFD).lowercase() }.toSet(),
+            words =
+                entry.words
+                    .orEmpty()
+                    .map { Normalizer.normalize(it, Normalizer.Form.NFD).lowercase() }
+                    .toSet(),
             precededBy = predecessors,
             precededByClass = entry.precededByClass,
         )
     }
-}
 
 /**
  * Main class for syllabification and language detection.
@@ -212,7 +217,5 @@ class Syllabreak
             return matchingRules.firstOrNull()
         }
 
-        private fun getRuleByLang(lang: String): LanguageRule? {
-            return metaRule.rules.find { it.lang == lang }
-        }
+        private fun getRuleByLang(lang: String): LanguageRule? = metaRule.rules.find { it.lang == lang }
     }

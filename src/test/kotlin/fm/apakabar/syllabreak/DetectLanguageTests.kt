@@ -8,10 +8,15 @@ import org.junit.jupiter.api.TestFactory
 
 class DetectLanguageTests {
     @Serializable
-    data class TestData(val tests: List<TestSection>)
+    data class TestData(
+        val tests: List<TestSection>,
+    )
 
     @Serializable
-    data class TestSection(val lang: String? = null, val cases: List<String>)
+    data class TestSection(
+        val lang: String? = null,
+        val cases: List<String>,
+    )
 
     @TestFactory
     fun detectLanguageCases(): Collection<DynamicTest> {

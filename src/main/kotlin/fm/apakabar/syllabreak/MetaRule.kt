@@ -1,6 +1,8 @@
 package fm.apakabar.syllabreak
 
-class MetaRule(initialRules: List<LanguageRule>) {
+class MetaRule(
+    initialRules: List<LanguageRule>,
+) {
     val rules: List<LanguageRule> =
         initialRules.map { rule ->
             val uniqueChars =
@@ -14,9 +16,7 @@ class MetaRule(initialRules: List<LanguageRule>) {
             rule.copy(uniqueChars = uniqueChars, meta = this)
         }
 
-    fun getAllKnownChars(): Set<Char> {
-        return rules.flatMap { it.allChars }.toSet()
-    }
+    fun getAllKnownChars(): Set<Char> = rules.flatMap { it.allChars }.toSet()
 
     fun findMatches(text: String): List<LanguageRule> {
         val cleanText = text.lowercase().filter { it.isLetter() }

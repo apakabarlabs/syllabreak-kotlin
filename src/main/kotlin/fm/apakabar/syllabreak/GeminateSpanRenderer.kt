@@ -33,7 +33,11 @@ internal class GeminateSpanRenderer(
         return output.toString()
     }
 
-    private data class TokenSpanRange(val first: Int, val last: Int, val compact: String)
+    private data class TokenSpanRange(
+        val first: Int,
+        val last: Int,
+        val compact: String,
+    )
 
     private fun spanTokenRanges(): List<TokenSpanRange> {
         val ranges = mutableListOf<TokenSpanRange>()

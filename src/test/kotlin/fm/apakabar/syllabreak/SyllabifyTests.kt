@@ -9,7 +9,9 @@ import kotlin.test.assertEquals
 
 class SyllabifyTests {
     @Serializable
-    data class TestData(val tests: List<TestSection>)
+    data class TestData(
+        val tests: List<TestSection>,
+    )
 
     @Serializable
     data class TestSection(

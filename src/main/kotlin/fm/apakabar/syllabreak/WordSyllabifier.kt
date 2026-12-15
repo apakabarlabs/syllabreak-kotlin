@@ -1,6 +1,8 @@
 package fm.apakabar.syllabreak
 
-class WordSyllabifier(private val rule: LanguageRule) {
+class WordSyllabifier(
+    private val rule: LanguageRule,
+) {
     fun syllabifyWord(
         word: String,
         softHyphen: String,
