@@ -19,11 +19,33 @@ jobs:
         with:
           java-version: "17"
           distribution: temurin
+      - name: Restore the Gradle cache
+        id: gradle-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-jdk17-${{ hashFiles('**/*.gradle*', 'gradle/wrapper/gradle-wrapper.properties') }}-${{ github.sha }}
+          restore-keys: |
+            gradle-${{ runner.os }}-jdk17-${{ hashFiles('**/*.gradle*', 'gradle/wrapper/gradle-wrapper.properties') }}-
+            gradle-${{ runner.os }}-jdk17-
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
         with:
-          cache-provider: basic
+          cache-disabled: true
       - name: Install tools
         run: make install-tools
       - name: Build
         run: make build
+      - name: Stop Gradle
+        if: success() && github.event_name == 'push' && steps.gradle-cache.outputs.cache-hit != 'true'
+        run: ./gradlew --stop
+      - name: Save the Gradle cache
+        if: success() && github.event_name == 'push' && steps.gradle-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ steps.gradle-cache.outputs.cache-primary-key }}
