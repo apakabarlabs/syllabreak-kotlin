@@ -35,6 +35,10 @@ jobs:
           restore-keys: |
             gradle-${{ runner.os }}-jdk17-${{ hashFiles('**/*.gradle*', 'gradle/wrapper/gradle-wrapper.properties') }}-
             gradle-${{ runner.os }}-jdk17-
+      - name: Clean unused entries out of the Gradle cache before it is saved
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cp .github/gradle/cache-cleanup.init.gradle.kts ~/.gradle/init.d/
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6
         with:
