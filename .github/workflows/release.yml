@@ -72,26 +72,41 @@ jobs:
             echo "CHANGELOG_ENTRY_END"
           } >> "$GITHUB_OUTPUT"
       - name: Require passing tests for this code
+        timeout-minutes: 60
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           UNTESTED_PATHS: '^\.github/(loc-history(-light|-dark)?\.svg|loc_history\.json)$'
         run: |
+          runs() {
+            gh api "repos/$GH_REPO/actions/workflows/tests.yml/runs?per_page=100" \
+              --jq '.workflow_runs[] | "\(.head_sha) \(.id) \(.status) \(.conclusion)"'
+          }
+          RUNS="$(runs)"
+          for ID in $(awk -v sha="$GITHUB_SHA" '$1 == sha && $3 != "completed" { print $2 }' <<< "$RUNS"); do
+            gh run watch "$ID" --interval 30 > /dev/null || true
+          done
+          RUNS="$(runs)"
+          OWN="$(awk -v sha="$GITHUB_SHA" '$1 == sha' <<< "$RUNS")"
+          if [[ -n "$OWN" ]] && ! awk '$4 == "success" { found = 1 } END { exit !found }' <<< "$OWN"; then
+            echo "tests.yml did not pass on $GITHUB_SHA (head_sha id status conclusion):" >&2
+            echo "$OWN" >&2
+            exit 1
+          fi
           TESTED=""
           for SHA in $(git rev-list --first-parent --max-count=50 "$GITHUB_SHA"); do
-            PASSED="$(gh run list --workflow tests.yml --commit "$SHA" --json conclusion --jq '[.[] | select(.conclusion == "success")] | length')"
-            if [[ "$PASSED" != "0" ]]; then
+            if awk -v sha="$SHA" '$1 == sha && $4 == "success" { found = 1 } END { exit !found }' <<< "$RUNS"; then
               TESTED="$SHA"
               break
             fi
           done
           if [[ -z "$TESTED" ]]; then
-            echo "tests.yml has not passed on $GITHUB_SHA or its recent ancestors: wait for it, then dispatch again" >&2
+            echo "tests.yml has not passed on $GITHUB_SHA or its recent ancestors among the last 100 runs: wait for it, then dispatch again" >&2
             exit 1
           fi
           CHANGED="$(git diff --name-only "$TESTED" "$GITHUB_SHA" | grep -Ev "$UNTESTED_PATHS" || true)"
           if [[ -n "$CHANGED" ]]; then
-            echo "tests.yml passed on $TESTED, but these changed since and were not tested:" >&2
+            echo "tests.yml passed on $TESTED, but these changed since and were not tested; runs of $GITHUB_SHA: ${OWN:-none}" >&2
             echo "$CHANGED" >&2
             exit 1
           fi
